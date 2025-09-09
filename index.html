@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-a11y-radar-ignore>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>A11y Radar — Accessibility Overlay</title>
+  <meta name="description" content="Scanner de acessibilidade com overlay: contraste, labels, accessible name, headings, links e tabindex." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:," />
+  <!-- Metas de segurança básicas -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Referrer-Policy" content="no-referrer">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+</head>
+<body>
+
+  <!-- Painel fixo (ignorado pelo scanner) -->
+  <aside id="radar-panel" class="radar-panel" data-a11y-radar-ignore aria-live="polite">
+    <header class="radar-head">
+      <h1>A11y Radar</h1>
+      <div class="head-actions">
+        <button id="scanBtn" class="primary">🔎 Escanear</button>
+        <button id="clearBtn" class="ghost">🧹 Limpar</button>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="control">
+        <label for="cbSim">Simulação de daltonismo</label>
+        <select id="cbSim">
+          <option value="none">Desativado</option>
+          <option value="protanopia">Protanopia</option>
+          <option value="deuteranopia">Deuteranopia</option>
+          <option value="tritanopia">Tritanopia</option>
+        </select>
+      </div>
+      <div class="control">
+        <label>Mostrar caixas</label>
+        <label class="toggle">
+          <input type="checkbox" id="toggleBoxes" checked />
+          <span>Ativo</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Resumo de issues">
+      <div class="stat"><b id="count-contrast">0</b><span>Contraste</span></div>
+      <div class="stat"><b id="count-alt">0</b><span>IMG alt</span></div>
+      <div class="stat"><b id="count-label">0</b><span>Form labels</span></div>
+      <div class="stat"><b id="count-linkname">0</b><span>Nome de link</span></div>
+      <div class="stat"><b id="count-linkhref">0</b><span>Link alvo</span></div>
+      <div class="stat"><b id="count-headings">0</b><span>Headings</span></div>
+      <div class="stat"><b id="count-tabindex">0</b><span>Tabindex +</span></div>
+    </section>
+
+    <section class="issues" id="issues" aria-label="Lista de issues">
+      <!-- itens preenchidos via JS -->
+    </section>
+
+    <footer class="radar-foot">
+      <button id="toggleDemo" class="ghost">🎯 Alternar demo com problemas</button>
+      <span class="muted">Feito em HTML/CSS/JS · v1</span>
+    </footer>
+  </aside>
+
+  <!-- Camada de destaques (retângulos absolutos) -->
+  <div id="radar-layer" class="radar-layer" data-a11y-radar-ignore aria-hidden="true"></div>
+
+  <!-- SVG filters para simular daltonismo -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" data-a11y-radar-ignore>
+    <defs>
+      <!-- matrizes aproximadas -->
+      <filter id="cb-protanopia">
+        <feColorMatrix type="matrix" values="
+           0.567 0.433 0     0 0
+           0.558 0.442 0     0 0
+           0     0.242 0.758 0 0
+           0     0     0     1 0" />
+      </filter>
+      <filter id="cb-deuteranopia">
+        <feColorMatrix type="matrix" values="
+           0.625 0.375 0     0 0
+           0.7   0.3   0     0 0
+           0     0.3   0.7   0 0
+           0     0     0     1 0" />
+      </filter>
+      <filter id="cb-tritanopia">
+        <feColorMatrix type="matrix" values="
+           0.95  0.05  0     0 0
+           0     0.433 0.567 0 0
+           0     0.475 0.525 0 0
+           0     0     0     1 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Conteúdo de demonstração (com problemas) -->
+  <main id="demo" class="demo">
+    <h1>Exemplo de Página</h1>
+    <h3>Seção (pula H2 de propósito)</h3>
+
+    <section class="bad-contrast">
+      <p>Texto cinza sobre cinza — contraste insuficiente.</p>
+    </section>
+
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='80'><rect width='100%' height='100%' fill='%23ddd'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='20'>Figura sem alt</text></svg>" />
+
+    <form class="demo-form">
+      <input type="text" id="user" placeholder="Nome (sem label)" />
+      <button></button>
+      <a href="#">Clique aqui</a>
+    </form>
+
+    <p>Mais conteúdo de exemplo com <a href="javascript:void(0)">link JS</a> e <a href="#" aria-label="">link sem nome</a>.</p>
+
+    <div tabindex="5">Elemento com tabindex positivo</div>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
